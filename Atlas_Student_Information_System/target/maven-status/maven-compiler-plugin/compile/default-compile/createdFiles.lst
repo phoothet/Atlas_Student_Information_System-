@@ -1,0 +1,9 @@
+com\atlas\sis\repository\StudentRepository.class
+com\atlas\sis\atlas_student_information_system\resources\JakartaEE8Resource.class
+com\atlas\sis\controller\RegistrationServlet.class
+com\atlas\sis\controller\StudentServlet.class
+com\atlas\sis\repository\CourseRepository.class
+com\atlas\sis\model\Student.class
+com\atlas\sis\atlas_student_information_system\JakartaRestConfiguration.class
+com\atlas\sis\service\RegistrationService.class
+com\atlas\sis\model\Course.class
