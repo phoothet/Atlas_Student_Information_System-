@@ -1,62 +1,120 @@
-# 🎓 Atlas Student Information System (Atlas SIS)
+```markdown
+# Atlas Student Information System (Atlas SIS)
 
-A modern, web-based University Course Registration and Management System built in Java, strictly following the **MVC (Model-View-Controller)** architectural pattern and the **Repository Pattern**.
+A web-based University Student Information and Course Registration System built with **Java (Servlets & JSP)**, **MySQL**, and **JDBC**, following the **MVC (Model-View-Controller)**, **Service**, and **Repository** patterns.
 
----
+## Key Features
 
-## 📋 Table of Contents
-1. [About the Project](#-about-the-project)
-2. [Key Features & UI Design](#-key-features--ui-design)
-3. [Architecture & Design Patterns](#-architecture--design-patterns)
-4. [Project Directory Structure](#-project-directory-structure)
-5. [Prerequisites & Tech Stack](#-prerequisites--tech-stack)
-6. [How to Run the Project](#-how-to-run-the-project)
-7. [Contributors](#-contributors)
+- **Account Registration & Login:** Student account creation and authentication (`register-account.jsp`, `login.jsp`, `AccountServlet`) persisted in MySQL.
+- **Course Registration & Prerequisite Validation:** Course enrollment with prerequisite checking against completed courses (`completed_courses`, `RegistrationService`, `RegistrationServlet`).
+- **Library Seat Reservations & Notifications:** Database-backed study-zone/time-slot reservations (`library_reservations`) and student notifications (`student_notifications`).
+- **Student Portal (`index.jsp`):** Dashboard views, summary modals, and light/dark mode toggle.
 
----
+## Project Structure
 
-## 🌟 About the Project
-**Atlas SIS** is designed to streamline academic course registration for university students. It provides a secure and user-friendly portal where students can register for target courses while the system automatically validates their academic prerequisites (e.g., checking if they have completed foundational courses like CS101 before enrolling in advanced courses).
-
----
-
-## ✨ Key Features & UI Design
-* **Soft Pastel Dashboard (`index.jsp`):** Features a modern, cute dashboard designed with soft pastel tones (blue, pink, yellow, green) and Bootstrap 5.3.
-* **Interactive Summary Modals:** Clicking on dashboard summary cards (*Available Courses, Status Check, Current Term, Portal Status*) instantly triggers interactive pop-up modals displaying detailed academic catalogs, prerequisite rules, and system statuses.
-* **Dark / Light Mode Toggle:** Includes a built-in theme switcher located in the sidebar for seamless switching between light and dark themes.
-* **Automated Prerequisite Validation:** Backend logic that verifies student eligibility and completed course codes before confirming registration.
-* **Result Notification View (`result.jsp`):** Displays success or error messages dynamically after registration attempts.
-
----
-
-## 🏛️ Architecture & Design Patterns
-To ensure high maintainability, scalability, and clean code organization, Atlas SIS strictly implements:
-* **MVC (Model-View-Controller) Architecture:**
-  * **Model:** Represents data objects (`Student.java`, `Course.java`) and handles database-like in-memory projections.
-  * **View:** Presentation layer built with JSP (`index.jsp`, `result.jsp`) and Bootstrap 5.3.
-  * **Controller:** Servlets (`RegistrationServlet.java`) acting as the bridge between user inputs and business logic.
-* **Repository Pattern:** Separates data access logic using in-memory collections (`StudentRepository.java`, `CourseRepository.java`).
-* **Service Layer:** Houses core validation rules and transactional logic (`RegistrationService.java`).
-
----
-
-## 📂 Project Directory Structure
 ```text
 Atlas_Student_Information_System/
 ├── Web Pages/
-│   ├── index.jsp              # Main Dashboard, Forms, Modals & Theme Toggle
-│   ├── result.jsp             # Registration Output/Result View
+│   ├── index.jsp
+│   ├── login.jsp
+│   ├── register-account.jsp
+│   ├── result.jsp
 │   └── WEB-INF/
 │       └── web.xml
 └── Source Packages/
     ├── com.atlas.sis.controller
+    │   ├── AccountServlet.java
     │   ├── RegistrationServlet.java
     │   └── StudentServlet.java
     ├── com.atlas.sis.model
     │   ├── Course.java
     │   └── Student.java
     ├── com.atlas.sis.repository
+    │   ├── DatabaseConnection.java
     │   ├── CourseRepository.java
+    │   ├── LibraryReservationRepository.java
     │   └── StudentRepository.java
     └── com.atlas.sis.service
         └── RegistrationService.java
+
+```
+
+## Tech Stack
+
+* **Java** (Servlets & JSP)
+* **MySQL Server 8.x** (`atlas_sis_db`) & **JDBC** (`mysql-connector-j` 8.4.0)
+* **Apache Tomcat** & **Apache NetBeans IDE**
+* **HTML5, CSS3, Bootstrap**
+
+## Database Setup
+
+Run the following SQL in MySQL Workbench or the MySQL CLI:
+
+```sql
+CREATE DATABASE IF NOT EXISTS atlas_sis_db;
+USE atlas_sis_db;
+
+CREATE TABLE IF NOT EXISTS students (
+    student_id INT PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    password VARCHAR(120) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS completed_courses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    course_code VARCHAR(30) NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS library_reservations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    study_zone VARCHAR(150) NOT NULL,
+    time_slot VARCHAR(80) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS student_notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    message VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT IGNORE INTO students (student_id, full_name, password)
+VALUES (240504505, 'Phoo Thet Chal', '12345');
+
+INSERT IGNORE INTO completed_courses (student_id, course_code)
+VALUES (240504505, 'CS101');
+
+```
+
+## Configuration & Running
+
+1. Add `mysql-connector-j` (`8.4.0`) to `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <version>8.4.0</version>
+</dependency>
+
+```
+
+2. Set your MySQL credentials in `com.atlas.sis.repository.DatabaseConnection`:
+
+```java
+private static final String DB_URL = "jdbc:mysql://localhost:3306/atlas_sis_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+private static final String DB_USER = "root";
+private static final String DB_PASS = "12345";
+
+```
+
+3. Start the MySQL service (`MySQL80`), open the project in **Apache NetBeans**, select **Run > Clean and Build Project** (`Shift + F11`), and run on **Apache Tomcat**.
+
+```
+
+```
