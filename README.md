@@ -1,138 +1,212 @@
+Atlas Student Information System (Atlas SIS)
 
-# Atlas Student Information System (Atlas SIS)
+A web-based University Student Information and Course Registration System developed using Java Servlets, JSP, MySQL, and JDBC on Apache Tomcat with Apache NetBeans.
 
-A web-based **University Student Information and Course Registration System** developed using **Java Servlets, JSP, MySQL, and JDBC**. The application follows the **Model-View-Controller (MVC)** architecture with Service and Repository design patterns to provide an organized and maintainable system.
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [System Architecture](#system-architecture)
-- [Database Schema](#database-schema)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation and Configuration](#installation-and-configuration)
-- [Running the Application](#running-the-application)
-- [Testing Credentials](#testing-credentials)
-- [Limitations and Future Improvements](#limitations-and-future-improvements)
+The application follows the Model-View-Controller (MVC) architecture alongside Service, Repository, Strategy, Factory, and Observer design patterns.
 
 ---
 
-## Overview
+Table of Contents
 
-**Atlas SIS** is a web-based university student portal designed to centralize essential academic and campus-related services.
+- "Overview" (#overview)
+- "Project Objectives" (#project-objectives)
+- "Key Features" (#key-features)
+- "System Architecture & Design Patterns" (#system-architecture--design-patterns)
+- "Architecture Workflow" (#architecture-workflow)
+- "Database Schema" (#database-schema)
+- "Technology Stack" (#technology-stack)
+- "Project Structure" (#project-structure)
+- "Installation and Configuration" (#installation-and-configuration)
+- "Running the Application" (#running-the-application)
+- "Testing Credentials" (#testing-credentials)
+- "Limitations and Future Improvements" (#limitations-and-future-improvements)
+- "Project Information" (#project-information)
 
-The system allows students to create accounts, authenticate, register for courses, check academic prerequisites, reserve library study spaces, and receive notifications.
+---
 
-The application uses **MySQL** for data persistence and **JDBC** for database connectivity.
+Overview
 
-### Project Objectives
+Atlas SIS is a web-based university student portal designed to centralize essential academic and campus-related services.
+
+The system allows students to:
+
+- Create accounts and log in/out.
+- Register for courses.
+- Validate course enrollment and prerequisite requirements.
+- Reserve library study spaces.
+- Receive academic and registration notifications.
+
+The application uses MySQL for data persistence and JDBC for database connectivity.
+
+Project Objectives
 
 - Centralize student-related services in one platform.
 - Simplify the course registration process.
-- Validate academic prerequisites before enrollment.
+- Validate academic prerequisites and enrollment rules before registration.
 - Manage library study space reservations.
-- Provide a centralized student notification system.
-- Demonstrate Java web application development and database integration.
+- Provide a centralized student notification and logging system.
+- Demonstrate Java web application development, design patterns, and database integration.
 
 ---
 
-## Key Features
+Key Features
 
-### 1. Student Account Management
-- Student account registration.
-- Student login and authentication.
-- Student information storage.
-- MySQL database integration.
+1. Student Account Management
 
-### 2. Course Registration
-- Course enrollment functionality.
-- Academic prerequisite validation.
-- Verification of completed courses.
-- Business logic managed through the Service layer.
+- Student account registration ("register-account.jsp", "AccountServlet").
+- Student login and logout session handling ("login.jsp", "LoginServlet", "LogoutServlet").
+- Student information storage and portal view ("Student.jsp", "StudentServlet", "StudentRepository").
 
-### 3. Library Reservation System
-- Study zone selection.
-- Time-slot reservations.
+2. Course Registration
+
+- Course enrollment functionality ("RegistrationServlet", "CourseRegistrationRequest", "CourseRepository").
+- Pluggable validation strategies, including:
+  - Prerequisite validation.
+  - Open enrollment.
+- Registration validation managed through "RegistrationService" and "ValidationStrategyFactory".
+- Registration result display ("result.jsp").
+
+3. Library Reservation System
+
+- Study zone and time-slot reservations ("LibraryServlet", "LibraryReservationRepository").
 - Reservation records stored in MySQL.
-- Automatic reservation timestamps.
+- Automatic timestamps for reservation records.
 
-### 4. Student Notification System
-- Student-specific notifications.
-- Notification message storage.
-- Automatic timestamp generation.
-- Notification display within the student portal.
+4. Student Notification & Event Logging
 
-### 5. Student Dashboard
-- Centralized student portal interface.
-- Dashboard summaries and interactive modals.
-- Light and dark theme support.
-- Organized navigation for student services.
+- Registration event handling and logging through the Observer pattern.
+- Registration event management using "RegistrationEventManager".
+- Academic event logging using "AcademicLogObserver".
+- Student notifications stored and displayed within the portal.
+
+5. Student Dashboard & Web Pages
+
+The application includes the following web pages:
+
+- "index.html"
+- "index.jsp"
+- "login.jsp"
+- "register-account.jsp"
+- "Student.jsp"
+- "result.jsp"
+
+Organized navigation provides access to the main student services.
 
 ---
 
-## System Architecture
+System Architecture & Design Patterns
 
-The application follows the **MVC (Model-View-Controller)** architectural pattern, supported by Service and Repository layers.
+The application is structured into multiple layers and design patterns to improve maintainability, modularity, and code organization.
 
-| Layer | Package / Location | Responsibility |
-|---|---|---|
-| Model | `com.atlas.sis.model` | Represents application entities such as Student and Course. |
-| View | Web Pages (JSP) | Displays the user interface and application data. |
-| Controller | `com.atlas.sis.controller` | Handles HTTP requests and responses using Java Servlets. |
-| Service | `com.atlas.sis.service` | Implements business logic and prerequisite validation. |
-| Repository | `com.atlas.sis.repository` | Handles database operations using JDBC. |
+Layer / Pattern| Package / Location| Responsibility
+View| Web Pages ("*.jsp", "index.html", "WEB-INF")| Displays the user interface, forms, and application data.
+Controller| "com.atlas.sis.controller"| Handles HTTP requests and responses.
+Service| "com.atlas.sis.service"| Orchestrates business logic and application workflows.
+Strategy| "com.atlas.sis.strategy"| Encapsulates registration validation rules.
+Factory| "com.atlas.sis.factory"| Creates validation strategy instances.
+Observer| "com.atlas.sis.observer"| Publishes and handles registration events.
+Model| "com.atlas.sis.model"| Represents domain entities and registration requests.
+Repository| "com.atlas.sis.repository"| Manages JDBC connections and SQL data access.
+REST / Config| "com.atlas.sis.atlas_student_information_system" and related resources| Contains Jakarta REST / EE configuration and sample resources.
 
-### Architecture Workflow
+Main Components
 
-```text
-             User
-               |
-               v
-           JSP / View
-               |
-               v
-      Controller (Servlet)
-               |
-               v
-         Service Layer
-               |
-               v
+Controller Layer
+
+- "AccountServlet"
+- "LoginServlet"
+- "LogoutServlet"
+- "RegistrationServlet"
+- "StudentServlet"
+- "LibraryServlet"
+
+Service Layer
+
+- "RegistrationService"
+
+Strategy Pattern
+
+- "RegistrationValidationStrategy"
+- "PrerequisiteValidationStrategy"
+- "OpenEnrollmentStrategy"
+
+Factory Pattern
+
+- "ValidationStrategyFactory"
+
+Observer Pattern
+
+- "RegistrationEventManager"
+- "RegistrationObserver"
+- "AcademicLogObserver"
+
+Repository Layer
+
+- "DatabaseConnection"
+- "StudentRepository"
+- "CourseRepository"
+- "LibraryReservationRepository"
+
+---
+
+Architecture Workflow
+
+The application follows an MVC-based layered architecture.
+
+                 User
+                   |
+                   v
+             JSP / HTML View
+                   |
+                   v
+          Controller (Servlet)
+                   |
+                   v
+             Service Layer
+                   |
+             +-----+-----+
+             |           |
+             v           v
+          Strategy     Observer
+             |         (Events /
+          Factory       Logs)
+             |
+             v
         Repository Layer
-               |
-               v
+             |
+             v
+             JDBC
+             |
+             v
             MySQL
-```
-
-This layered architecture improves code organization, maintainability, and separation of concerns.
 
 ---
 
-## Database Schema
+Database Schema
 
-**Database Name:** `atlas_sis_db`
+Database Name: "atlas_sis_db"
 
-The system uses MySQL to store student information, completed courses, library reservations, and notifications.
+«Note: Verify the database name and table definitions against your actual SQL script and "DatabaseConnection.java" before running the application.»
 
-| Table | Description |
-|---|---|
-| `students` | Stores student IDs, full names, and login credentials. |
-| `completed_courses` | Stores completed course codes for prerequisite validation. |
-| `library_reservations` | Stores study zones, time slots, and reservation timestamps. |
-| `student_notifications` | Stores student notification messages and timestamps. |
+Database Tables
 
-### Database Relationships
+Table| Description
+"students"| Stores student IDs, full names, and login credentials.
+"completed_courses"| Stores completed course codes for prerequisite validation.
+"library_reservations"| Stores study zones, time slots, and reservation timestamps.
+"student_notifications"| Stores student notification messages and timestamps.
+
+Database Relationships
 
 - Each student can have multiple completed courses.
 - Each student can create multiple library reservations.
-- Completed courses and library reservations reference the student table through foreign keys.
-- Cascading deletion is configured for completed courses and library reservations.
+- Completed courses and library reservations reference the "students" table through foreign keys.
+- Foreign key relationships use "ON DELETE CASCADE" where configured.
 
-### SQL Database Setup
+SQL Database Setup
 
-```sql
+The following SQL script provides the database structure and sample data.
+
 CREATE DATABASE IF NOT EXISTS atlas_sis_db;
 USE atlas_sis_db;
 
@@ -178,68 +252,91 @@ INSERT IGNORE INTO completed_courses
     (student_id, course_code)
 VALUES
     (240504505, 'CS101');
-```
 
 ---
 
-## Technology Stack
+Technology Stack
 
-| Category | Technology |
-|---|---|
-| Programming Language | Java |
-| Backend | Java Servlets and JSP |
-| Database | MySQL Server 8.x |
-| Database Connectivity | JDBC |
-| JDBC Driver | MySQL Connector/J 8.4.0 |
-| Web Server | Apache Tomcat |
-| IDE | Apache NetBeans IDE |
-| Frontend | HTML5, CSS3, Bootstrap |
-| Architecture | MVC, Service Layer, Repository Pattern |
+Category| Technology
+Build Tool| Apache Maven
+Project Version| "Atlas_Student_Information_System-1.0-SNAPSHOT"
+Programming Language| Java
+Backend| Java / Jakarta Servlets & JSP
+Database| MySQL Server 8.x
+Database Connectivity| JDBC
+JDBC Driver| MySQL Connector/J 8.4.0
+Web / Application Server| Apache Tomcat
+IDE| Apache NetBeans IDE
+Frontend| HTML5, CSS3, JSP, Bootstrap
+Architecture| MVC
+Design Patterns| Service, Repository, Strategy, Factory, Observer
 
 ---
 
-## Project Structure
+Project Structure
 
-```text
-Atlas_Student_Information_System/
+The following structure represents the project organization in Apache NetBeans.
+
+Atlas_Student_Information_System-1.0-SNAPSHOT/
 │
 ├── Web Pages/
+│   ├── META-INF/
+│   ├── WEB-INF/
+│   ├── Student.jsp
+│   ├── index.html
 │   ├── index.jsp
 │   ├── login.jsp
 │   ├── register-account.jsp
-│   ├── result.jsp
-│   │
-│   └── WEB-INF/
-│       └── web.xml
+│   └── result.jsp
 │
 └── Source Packages/
     │
-    └── com.atlas.sis/
-        │
-        ├── controller/
-        │   ├── AccountServlet.java
-        │   ├── RegistrationServlet.java
-        │   └── StudentServlet.java
-        │
-        ├── model/
-        │   ├── Course.java
-        │   └── Student.java
-        │
-        ├── repository/
-        │   ├── DatabaseConnection.java
-        │   ├── CourseRepository.java
-        │   ├── LibraryReservationRepository.java
-        │   └── StudentRepository.java
-        │
-        └── service/
-            └── RegistrationService.java
-```
+    ├── com.atlas.sis.atlas_student_information_system/
+    │   └── JakartaRestConfiguration.java
+    │
+    ├── com.atlas.sis.atlas_student_information_system.resources/
+    │   └── JakartaEE8Resource.java
+    │
+    ├── com.atlas.sis.controller/
+    │   ├── AccountServlet.java
+    │   ├── LibraryServlet.java
+    │   ├── LoginServlet.java
+    │   ├── LogoutServlet.java
+    │   ├── RegistrationServlet.java
+    │   └── StudentServlet.java
+    │
+    ├── com.atlas.sis.factory/
+    │   └── ValidationStrategyFactory.java
+    │
+    ├── com.atlas.sis.model/
+    │   ├── Course.java
+    │   ├── CourseRegistrationRequest.java
+    │   └── Student.java
+    │
+    ├── com.atlas.sis.observer/
+    │   ├── AcademicLogObserver.java
+    │   ├── RegistrationEventManager.java
+    │   └── RegistrationObserver.java
+    │
+    ├── com.atlas.sis.repository/
+    │   ├── CourseRepository.java
+    │   ├── DatabaseConnection.java
+    │   ├── LibraryReservationRepository.java
+    │   └── StudentRepository.java
+    │
+    ├── com.atlas.sis.service/
+    │   └── RegistrationService.java
+    │
+    └── com.atlas.sis.strategy/
+        ├── OpenEnrollmentStrategy.java
+        ├── PrerequisiteValidationStrategy.java
+        └── RegistrationValidationStrategy.java
 
 ---
 
-## Installation and Configuration
+Installation and Configuration
 
-### Prerequisites
+Prerequisites
 
 Make sure the following software is installed:
 
@@ -249,92 +346,95 @@ Make sure the following software is installed:
 - MySQL Server 8.x
 - MySQL Connector/J 8.4.0
 
-### 1. Add MySQL JDBC Dependency
+1. Add MySQL JDBC Dependency
 
-If the project uses Maven, add the following dependency to `pom.xml`:
+In "pom.xml", ensure that the MySQL Connector/J dependency is configured.
 
-```xml
 <dependency>
     <groupId>com.mysql</groupId>
     <artifactId>mysql-connector-j</artifactId>
     <version>8.4.0</version>
 </dependency>
-```
 
-### 2. Configure Database Connection
+2. Configure Database Connection
 
-Update the database connection settings in `DatabaseConnection.java`:
+Update the database connection settings in:
 
-```java
+"com.atlas.sis.repository.DatabaseConnection"
+
+Example configuration:
+
 private static final String DB_URL =
     "jdbc:mysql://localhost:3306/atlas_sis_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
 
 private static final String DB_USER = "root";
 private static final String DB_PASS = "12345";
-```
 
-Make sure the database credentials match your local MySQL configuration.
+«Important: Replace the example database username, password, and URL with your actual local MySQL configuration. Do not publish real database credentials to GitHub.»
 
 ---
 
-## Running the Application
+Running the Application
 
-Follow these steps to run the project locally:
+Follow these steps to run Atlas SIS locally.
 
 1. Start the MySQL Server service.
-2. Verify that the `atlas_sis_db` database has been created.
+2. Create and verify the database schema in MySQL.
 3. Open the project in Apache NetBeans IDE.
 4. Configure Apache Tomcat as the application server.
-5. Verify the database connection settings.
-6. Select **Run → Clean and Build Project** or press `Shift + F11`.
-7. Confirm that the build completes successfully.
-8. Click **Run Project** to deploy the application.
-9. Open the application in your web browser.
+5. Check "DatabaseConnection.java" and "pom.xml" settings.
+6. Select Run → Clean and Build Project or press "Shift + F11".
+7. Verify that the project builds successfully.
+8. Click Run Project to deploy the application.
+9. Open the application in your browser.
 
 ---
 
-## Testing Credentials
+Testing Credentials
 
-The following sample credentials are provided for local testing:
+The following sample credentials are provided for local development and demonstration purposes.
 
-| Field | Value |
-|---|---|
-| Student ID | `240504505` |
-| Password | `12345` |
+Field| Value
+Student ID| "240504505"
+Password| "12345"
 
-**Note:** These credentials are intended for development and demonstration purposes only.
-
----
-
-## Limitations and Future Improvements
-
-The current implementation is designed primarily for academic demonstration and local development.
-
-Potential future improvements include:
-
-- Implement password hashing for secure authentication.
-- Externalize database credentials using environment variables.
-- Introduce role-based access control.
-- Add course capacity and timetable conflict validation.
-- Improve notification management.
-- Implement reservation cancellation and availability checking.
-- Enhance input validation and error handling.
-- Deploy the application to a production-ready hosting environment.
+«Note: Verify that the sample student record exists in your local database before testing.»
 
 ---
 
-## Project Information
+Limitations and Future Improvements
 
-| Item | Details |
-|---|---|
-| Project Name | Atlas Student Information System (Atlas SIS) |
-| Project Type | University Student Information System |
-| Backend | Java Servlets & JSP |
-| Database | MySQL |
-| Architecture | MVC, Service & Repository Patterns |
-| Development IDE | Apache NetBeans |
-| Application Server | Apache Tomcat |
+The current system can be improved in several areas:
+
+- Password Security: Implement password hashing (e.g., BCrypt) for secure authentication.
+- Configuration Management: Externalize database credentials using environment variables or configuration files.
+- Role-Based Access Control: Introduce separate roles for students, administrators, and academic advisors.
+- Course Management: Add course capacity and timetable conflict validation.
+- Notification Management: Improve notification management and tracking.
+- Library Reservations: Implement reservation cancellation and available-slot checking.
+- Input Validation: Enhance input validation and error handling.
+- Testing: Add unit tests and integration tests.
+- Deployment: Deploy the application to a production-ready hosting environment.
 
 ---
 
-**Developed as an academic Software Engineering project to demonstrate Java web application development, database management, and software architecture principles.**
+Project Information
+
+Item| Details
+Project Name| Atlas Student Information System (Atlas SIS)
+Project Type| University Student Information & Course Registration System
+Programming Language| Java
+Backend| Java Servlets & JSP
+Database| MySQL
+Database Connectivity| JDBC
+Architecture| Model-View-Controller (MVC)
+Design Patterns| Service, Repository, Strategy, Factory, Observer
+Development IDE| Apache NetBeans
+Application Server| Apache Tomcat
+Build Tool| Apache Maven
+
+---
+
+Atlas Student Information System (Atlas SIS)
+
+A centralized platform for student information, course registration, library reservations, and academic notifications.
