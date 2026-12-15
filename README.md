@@ -1,31 +1,39 @@
 # Atlas Student Information System (Atlas SIS)
 
-A web-based University Student Information and Course Registration System built with **Java (Servlets & JSP)**, **MySQL**, and **JDBC**, organized around **MVC (Model-View-Controller)**, **Service**, and **Repository** design patterns.
+> A web-based University Student Information and Course Registration System built with **Java (Servlets & JSP)**, **MySQL**, and **JDBC**, following **MVC (Model-View-Controller)**, **Service**, and **Repository** design patterns.
 
-## Contents
+---
+
+## Table of Contents
 
 - [Overview](#overview)
 - [Key Features](#key-features)
-- [Architecture & Project Structure](#architecture--project-structure)
+- [System Architecture](#system-architecture)
 - [Database Schema](#database-schema)
 - [Tech Stack](#tech-stack)
 - [Setup & Configuration](#setup--configuration)
 - [Running the Application](#running-the-application)
-- [Design Notes & Limitations](#design-notes--limitations)
+- [Notes & Limitations](#notes--limitations)
+
+---
 
 ## Overview
 
-**Atlas SIS** provides a centralized academic portal where students can register accounts, log in, enroll in courses with prerequisite checks, reserve library study slots, and view notifications. Data persistence is backed by a local **MySQL** database (`atlas_sis_db`) accessed via **JDBC** through dedicated repository classes.
+**Atlas SIS** centralizes core student workflows into a single web portal: creating and authenticating student accounts, enrolling in courses with prerequisite checks, booking library study slots, and viewing student notifications. Persistence is handled by **MySQL** (`atlas_sis_db`) through **JDBC** repository classes.
+
+---
 
 ## Key Features
 
-- **Account Registration & Authentication:** Student sign-up (`register-account.jsp`) and portal sign-in (`login.jsp`) handled through `AccountServlet` and `StudentRepository` against MySQL.
-- **Course Registration & Prerequisite Validation:** Validates whether a student has completed required prerequisite courses (`completed_courses`) before allowing enrollment, separating business rules in `RegistrationService` from controller and database layers.
-- **Library Seat Reservations:** Supports booking library study zones and time slots (`library_reservations`) persisted in MySQL.
-- **Student Notifications:** Stores and surfaces student activity notifications (`student_notifications`) in the portal.
-- **Student Portal UI (`index.jsp`):** Interactive dashboard layout with summary modals, course registration workflows, and light/dark theme support.
+- **Account Registration & Authentication:** Student registration (`register-account.jsp`) and portal login (`login.jsp`) handled via `AccountServlet` and `StudentRepository` backed by MySQL.
+- **Course Registration & Prerequisite Validation:** Validates completed courses (`completed_courses`) before allowing course enrollment, separating business rules in `RegistrationService` from HTTP controllers and SQL queries.
+- **Library Seat Reservations:** Books study zones and time slots (`library_reservations`) with persistence in MySQL.
+- **Student Notifications:** Stores and surfaces student notifications (`student_notifications`) inside the portal.
+- **Student Portal Interface (`index.jsp`):** Dashboard views, summary modals, and light/dark theme support.
 
-## Architecture & Project Structure
+---
+
+## System Architecture
 
 ```text
 Atlas_Student_Information_System/
@@ -52,20 +60,21 @@ Atlas_Student_Information_System/
     └── com.atlas.sis.service
         └── RegistrationService.java
 
- * Model (com.atlas.sis.model): Core domain entities (Student, Course).
- * Repository (com.atlas.sis.repository): JDBC connection management (DatabaseConnection) and SQL data-access logic (StudentRepository, LibraryReservationRepository, CourseRepository).
- * Service (com.atlas.sis.service): Business logic and prerequisite validation (RegistrationService).
- * Controller (com.atlas.sis.controller): HTTP request and response handling via Servlets (AccountServlet, RegistrationServlet, StudentServlet).
- * View (Web Pages): JSP pages (index.jsp, login.jsp, register-account.jsp, result.jsp) for user interaction and result display.
+| Layer | Package / Location | Responsibility |
+|---|---|---|
+| Model | com.atlas.sis.model | Domain classes (Student, Course) |
+| Repository | com.atlas.sis.repository | JDBC connections (DatabaseConnection) and MySQL data access (StudentRepository, LibraryReservationRepository, CourseRepository) |
+| Service | com.atlas.sis.service | Business logic and prerequisite checks (RegistrationService) |
+| Controller | com.atlas.sis.controller | Servlet request/response routing (AccountServlet, RegistrationServlet, StudentServlet) |
+| View | Web Pages | JSP pages (index.jsp, login.jsp, register-account.jsp, result.jsp) |
 Database Schema
-The application uses MySQL database atlas_sis_db with four tables:
-| Table | Purpose |
+Database name: atlas_sis_db
+| Table | Description |
 |---|---|
-| students | Stores student ID, full name, and login password |
-| completed_courses | Tracks completed course codes per student for prerequisite checks |
-| library_reservations | Stores reserved study zones, time slots, and timestamps per student |
-| student_notifications | Stores notification messages and timestamps for students |
-Run the following SQL script in MySQL Workbench or the MySQL command-line client to initialize the database and seed a sample student record:
+| students | Student ID, full name, and login password |
+| completed_courses | Passed course codes per student for prerequisite validation |
+| library_reservations | Reserved study zones, time slots, and timestamps per student |
+| student_notifications | Notification messages and timestamps for students |
 CREATE DATABASE IF NOT EXISTS atlas_sis_db;
 USE atlas_sis_db;
 
@@ -107,28 +116,27 @@ VALUES (240504505, 'CS101');
 Tech Stack
  * Language: Java (Servlets & JSP)
  * Database & Driver: MySQL Server 8.x (atlas_sis_db), JDBC, MySQL Connector/J (8.4.0)
- * Application Server & IDE: Apache Tomcat, Apache NetBeans IDE
+ * Server & IDE: Apache Tomcat, Apache NetBeans IDE
  * Frontend: HTML5, CSS3, Bootstrap
 Setup & Configuration
- * Add the MySQL JDBC Dependency (pom.xml):
+1. MySQL JDBC Dependency (pom.xml)
 <dependency>
     <groupId>com.mysql</groupId>
     <artifactId>mysql-connector-j</artifactId>
     <version>8.4.0</version>
 </dependency>
 
- * Configure Database Connection (DatabaseConnection.java):
-Update com.atlas.sis.repository.DatabaseConnection with your MySQL host, database name, user, and password:
+2. Database Connection (DatabaseConnection.java)
 private static final String DB_URL = "jdbc:mysql://localhost:3306/atlas_sis_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
 private static final String DB_USER = "root";
 private static final String DB_PASS = "12345";
 
 Running the Application
- * Ensure the MySQL service (such as MySQL80 on Windows) is running.
+ * Start the MySQL service (MySQL80 on Windows) and verify atlas_sis_db exists.
  * Open the project in Apache NetBeans IDE with Apache Tomcat configured.
- * Run Run > Clean and Build Project (Shift + F11) and confirm BUILD SUCCESS.
- * Run the project and open the portal in your browser (default sample credentials: ID 240504505, password 12345).
-Design Notes & Limitations
- * Built as an academic/course project for local development and demonstration.
- * Passwords and database credentials in the local configuration are set up for development testing and should be externalized and hashed before any production deployment.
+ * Run Run > Clean and Build Project (Shift + F11) and verify BUILD SUCCESS.
+ * Run the project and sign in via the portal (240504505 / 12345).
+Notes & Limitations
+ * Intended for academic/course demonstration in a local environment.
+ * Local credentials and plain-text test values should be secured and externalized before any production deployment.
 
