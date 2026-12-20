@@ -194,17 +194,36 @@ For the current implementation, a layered monolithic architecture is more suitab
 
 How do your services (or your service and its clients) communicate? Describe the API contract for at least one endpoint.
 
-The application mainly uses Java Servlets and JSP pages to communicate between the web interface and backend components.
+The Atlas Student Information System uses Java Servlets to handle communication between the web interface and the backend application.
 
-The controller package contains `LoginServlet`, `LogoutServlet`, `RegistrationServlet`, `AccountServlet`, `StudentServlet`, and `LibraryServlet`. These controllers receive user requests and coordinate the related application operations.
+One example is the course registration functionality, which is handled by `RegistrationServlet`.
 
-The project also includes Jakarta REST configuration classes, including `JakartaRestConfiguration.java` and `JakartaEE8Resource.java`.
+**API Contract: Course Registration**
 
-The main application operations include account registration, authentication, student information access, course registration, and library reservation.
+- **Endpoint:** `/register`
+- **HTTP Method:** POST
+- **Input Parameters:**
+  - `studentId`: The student's ID.
+  - `fullName`: The student's full name.
+  - `completedCourse`: A previously completed course.
+  - `targetCourse`: The course the student wants to register for.
+  - `semester`: The semester for registration.
 
-The exact URL mappings, HTTP methods, and request or response formats should be verified from the actual Servlet annotations and REST resource implementation before documenting a specific endpoint contract.
+**Processing:**
 
-A complete endpoint contract should define its URL, HTTP method, required parameters, response format, and possible error responses. This would make communication between the web interface and backend more consistent.
+When a student submits the registration form, `RegistrationServlet` receives the POST request and reads the submitted parameters.
+
+First, it checks the student ID and searches for the student in the database. If the student does not exist, a new student record is created. If the student already exists, the student's name can be updated.
+
+The Servlet then creates a `CourseRegistrationRequest` using the Builder pattern. After that, it passes the request to `RegistrationService`, which processes the registration using the Factory, Strategy, and Observer patterns.
+
+**Response:**
+
+If the processing is completed, the result message and student information are stored in the HTTP session. The application then redirects the student to `result.jsp`.
+
+If the student ID has an invalid number format, the application displays an error message and returns the student to `index.jsp`.
+
+This approach separates request handling from business logic. The Servlet manages HTTP communication, while `RegistrationService` handles the registration process.
 
 ---
 
@@ -216,7 +235,7 @@ Where did you apply a retry, timeout, or circuit breaker? What failure was it pr
 
 The application depends on MySQL database connectivity for important operations, including student account management, course registration, and library reservations.
 
-The `DatabaseConnection` class is responsible for database connection functionality. However, the current project README does not document an implemented retry, timeout, or circuit breaker mechanism.
+The `DatabaseConnection` class is responsible for database connection functionality. 
 
 These mechanisms are possible improvements for protecting the application against temporary database connection failures.
 
@@ -360,8 +379,6 @@ Describe a refactor you made as a direct result of that evaluation.
 The maintainability evaluation highlights the importance of keeping registration validation rules separate from request-handling and database operations.
 
 The current project structure uses `RegistrationService` to manage the registration process and separate strategy classes to represent validation rules.
-
-A useful refactoring improvement is to ensure that new registration rules are added through the existing strategy structure instead of introducing additional conditional logic inside a Servlet.
 
 This would keep the controller focused on receiving requests and allow the service layer to coordinate the registration process.
 
